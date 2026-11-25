@@ -1,0 +1,262 @@
+/* Modern Train Ticket System Styling */
+:root {
+  --mas-navy: #0f172a;
+  --mas-blue: #1e3a8a;
+  --mas-gold: #f59e0b;
+  --color-booked: #f59e0b; /* Yellow/Amber */
+  --color-confirmed: #10b981; /* Green */
+  --color-vacant: #ef4444; /* Red */
+  --bg-dark: #090d16;
+  --card-bg: rgba(30, 41, 59, 0.7);
+  --border-glow: rgba(59, 130, 246, 0.2);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #0b1120 0%, #0f172a 50%, #1e1b4b 100%);
+  color: #f8fafc;
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+
+/* Glassmorphism containers */
+.glass-panel {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+}
+
+.glass-card {
+  background: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  transition: all 0.25s ease-in-out;
+}
+
+.glass-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(96, 165, 250, 0.4);
+  box-shadow: 0 12px 25px -5px rgba(0, 0, 0, 0.4);
+}
+
+/* Status Badges */
+.badge-booked {
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.badge-confirmed {
+  background-color: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.badge-vacant {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.badge-warning {
+  background-color: rgba(249, 115, 22, 0.22);
+  color: #fb923c;
+  border: 1px solid rgba(249, 115, 22, 0.6);
+  animation: pulse-warning-badge 1.5s infinite;
+}
+
+.badge-held {
+  background-color: rgba(14, 165, 233, 0.22);
+  color: #38bdf8;
+  border: 1px solid rgba(14, 165, 233, 0.5);
+}
+
+@keyframes pulse-warning-badge {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.02); }
+}
+
+/* Seat Card Status Borders */
+.seat-booked {
+  border-left: 5px solid #f59e0b !important;
+}
+
+.seat-warning {
+  border-left: 5px solid #f97316 !important;
+  box-shadow: 0 0 15px rgba(249, 115, 22, 0.25) !important;
+}
+
+.seat-held {
+  border-left: 5px solid #0ea5e9 !important;
+  box-shadow: 0 0 15px rgba(14, 165, 233, 0.2) !important;
+}
+
+.seat-confirmed {
+  border-left: 5px solid #10b981 !important;
+}
+
+.seat-vacant {
+  border-left: 5px solid #ef4444 !important;
+}
+
+/* Pulse animation for live indicators */
+@keyframes pulse-dot {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+.live-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #10b981;
+  box-shadow: 0 0 10px #10b981;
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+
+/* Train Station Route Tracker */
+.station-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+}
+
+.station-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #1e293b;
+  border: 3px solid #64748b;
+  transition: all 0.3s;
+}
+
+.station-active .station-circle {
+  background: #3b82f6;
+  border-color: #93c5fd;
+  box-shadow: 0 0 12px #3b82f6;
+}
+
+.station-passed .station-circle {
+  background: #10b981;
+  border-color: #6ee7b7;
+}
+
+/* Button styles */
+.btn-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: white;
+  border: none;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  color: white;
+  border: none;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-danger:hover {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
+}
+
+.btn-secondary {
+  background: #334155;
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-secondary:hover {
+  background: #475569;
+}
+
+/* Print Specific Rules for Physical QR Passes */
+@media print {
+  @page {
+    margin: 1cm;
+    size: A4 portrait;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 16px !important;
+  }
+  .ticket-pass {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    border: 2px dashed #1e293b !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border-radius: 8px !important;
+    padding: 12px !important;
+    position: relative !important;
+  }
+  .ticket-pass * {
+    color: #000000 !important;
+    border-color: #94a3b8 !important;
+    background-color: transparent !important;
+  }
+  .ticket-header {
+    background: #f1f5f9 !important;
+    border-bottom: 2px solid #000 !important;
+    padding: 8px !important;
+  }
+  .ticket-pass img, .ticket-pass canvas {
+    border: 1px solid #000 !important;
+    filter: contrast(150%) !important;
+  }
+}
+

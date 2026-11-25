@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dynamic Seat Booking - Next Station Passengers</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+  <!-- Top Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <a href="/" class="bg-slate-800 p-2 rounded-xl text-slate-300 hover:text-white transition">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </a>
+        <div>
+          <h1 class="font-bold text-base text-white">Dynamic Seat Re-Allocation Portal</h1>
+          <p class="text-[11px] text-slate-400">IRCTC Next-Station Seat Booking Engine</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <a href="/" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold border border-slate-700 transition">
+          Admin Dashboard
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Train Journey Header Banner -->
+    <div class="glass-panel p-5 bg-slate-900/90 border-l-4 border-l-purple-500 space-y-3">
+      <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+        <div>
+          <span class="text-xs font-bold text-purple-400 uppercase tracking-wider block">TRAIN IN TRANSIT</span>
+          <h2 class="text-xl font-black text-white">Train #12607 • Lalbagh Superfast Express</h2>
+          <p class="text-xs text-slate-400">Chennai Central (MAS) ➔ Bengaluru City (SBC)</p>
+        </div>
+        
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-left sm:text-right">
+          <span class="text-[10px] text-slate-400 block uppercase">Boarding Station:</span>
+          <span id="currentStationName" class="text-sm font-bold text-blue-400">Loading...</span>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed border-t border-slate-800/80 pt-2.5">
+        ⚡ <strong>How Dynamic Re-allocation works:</strong> When a booked passenger misses their train at Chennai Central, their seat is automatically released upon departure. Waitlisted passengers waiting at the next station can instantly claim and book that seat here!
+      </p>
+    </div>
+
+    <!-- Live Available Vacant Seats Container -->
+    <div class="space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+          <span>Available Vacant Seats for Next Station Boarding</span>
+        </h3>
+        <span id="vacantCountBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-semibold border border-slate-700">Checking seats...</span>
+      </div>
+
+      <div id="vacantSeatsContainer" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Booking Confirmation Modal / Card (Hidden by default) -->
+    <div id="bookingModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="glass-panel p-6 bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full space-y-4 shadow-2xl relative">
+        <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="text-center space-y-1">
+          <div class="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto border border-emerald-500/40">
+            <i data-lucide="ticket" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Seat Booked Successfully!</h3>
+          <p class="text-xs text-slate-400">Here is your digital boarding ticket and 4-digit PIN</p>
+        </div>
+
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2.5 text-xs">
+          <div class="flex justify-between pb-2 border-b border-slate-800">
+            <span class="text-slate-400">Seat Allocated:</span>
+            <span id="modalSeatId" class="font-bold text-white text-sm"></span>
+          </div>
+          <div class="flex justify-between pb-2 border-b border-slate-800">
+            <span class="text-slate-400">Passenger Name:</span>
+            <span id="modalPassengerName" class="font-bold text-white"></span>
+          </div>
+          <div class="flex justify-between pb-2 border-b border-slate-800">
+            <span class="text-slate-400">PNR Number:</span>
+            <span id="modalPnr" class="font-mono font-bold text-blue-400"></span>
+          </div>
+          
+          <div class="p-3 bg-amber-950/40 border border-amber-800/60 rounded-lg text-center space-y-1">
+            <span class="text-[10px] uppercase font-bold text-amber-400 tracking-wider block">YOUR 4-DIGIT TICKET PIN</span>
+            <span id="modalPin" class="text-2xl font-black text-amber-300 font-mono tracking-widest block"></span>
+            <span class="text-[10px] text-slate-400 block">Enter this PIN when scanning the QR code on your seat!</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <a id="modalVerifyLink" href="#" target="_blank" class="flex-1 py-2.5 px-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl text-center transition flex items-center justify-center gap-1.5">
+            <i data-lucide="qr-code" class="w-4 h-4"></i>
+            <span>Proceed to Verify Seat</span>
+          </a>
+          <button onclick="closeModal()" class="py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition">
+            Done
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/js/book.js"></script>
+</body>
+</html>

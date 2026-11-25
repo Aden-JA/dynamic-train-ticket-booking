@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Live Camera QR Scanner - Dynamic Train Ticket Booking</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- jsQR Scanner library for real-time video stream barcode decoding -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
+
+  <!-- Top Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-xl mx-auto px-4 py-3.5 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <a href="/" class="bg-slate-800 p-2 rounded-xl text-slate-300 hover:text-white transition">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </a>
+        <div>
+          <h1 class="font-bold text-base text-white">Live Camera QR Scanner</h1>
+          <p class="text-[11px] text-slate-400">Point your camera at any seat QR code</p>
+        </div>
+      </div>
+
+      <a href="/qrs" class="text-xs px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold text-white transition">
+        View QRs
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto w-full px-4 py-4 flex-1 flex flex-col justify-center space-y-4">
+    
+    <!-- Camera Viewport Box -->
+    <div class="glass-panel p-4 bg-slate-900/90 shadow-2xl relative overflow-hidden">
+      
+      <!-- Video / Canvas wrapper -->
+      <div class="relative w-full aspect-square bg-black rounded-xl overflow-hidden flex items-center justify-center border-2 border-slate-700">
+        
+        <video id="scannerVideo" class="hidden" playsinline></video>
+        <canvas id="scannerCanvas" class="w-full h-full object-cover"></canvas>
+
+        <!-- Scanning Target Overlay Frame -->
+        <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+          <div class="w-52 h-52 border-2 border-blue-500 rounded-2xl relative shadow-[0_0_20px_rgba(59,130,246,0.5)]">
+            <div class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl-lg"></div>
+            <div class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-emerald-400 rounded-tr-lg"></div>
+            <div class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 border-emerald-400 rounded-bl-lg"></div>
+            <div class="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 border-emerald-400 rounded-br-lg"></div>
+            <div class="absolute inset-x-0 top-1/2 h-0.5 bg-red-500/80 shadow-[0_0_8px_#ef4444] animate-pulse"></div>
+          </div>
+        </div>
+
+        <!-- Camera Permission / Status Overlay -->
+        <div id="cameraStatusOverlay" class="absolute inset-0 bg-slate-950/80 flex flex-col items-center justify-center p-6 text-center space-y-3">
+          <div class="w-12 h-12 rounded-full bg-blue-600/20 border border-blue-500 flex items-center justify-center text-blue-400">
+            <i data-lucide="camera" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white" id="cameraStatusTitle">Camera Scanner Ready</h3>
+            <p class="text-xs text-slate-400 mt-1" id="cameraStatusText">Tap Start Camera below to begin scanning seat QR codes.</p>
+          </div>
+          <button id="btnStartCamera" onclick="startCamera()" class="btn-primary text-xs py-2 px-4">
+            <i data-lucide="video" class="w-4 h-4"></i>
+            <span>Start Live Camera</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Scan result detection box -->
+      <div id="scanResultBox" class="mt-3 p-3 rounded-xl bg-slate-950 border border-slate-800 text-center text-xs">
+        <span class="text-slate-400">Status: </span>
+        <span id="scanStatusText" class="text-emerald-400 font-semibold">Align QR inside the box</span>
+      </div>
+
+    </div>
+
+    <!-- Quick Manual Simulator (if camera is not permitted or unavailable) -->
+    <div class="glass-panel p-4 bg-slate-900/80 space-y-2">
+      <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+        <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
+        <span>Quick Seat Test Scanner (One-Click)</span>
+      </div>
+      <p class="text-[11px] text-slate-400">Or simulate scanning by choosing a seat directly:</p>
+      
+      <div class="grid grid-cols-5 gap-2 pt-1">
+        <button onclick="simulateScanSeat('S1')" class="py-2 px-1 text-xs font-bold rounded-lg bg-slate-800 hover:bg-blue-600 text-white border border-slate-700 transition text-center">S1</button>
+        <button onclick="simulateScanSeat('S2')" class="py-2 px-1 text-xs font-bold rounded-lg bg-slate-800 hover:bg-blue-600 text-white border border-slate-700 transition text-center">S2</button>
+        <button onclick="simulateScanSeat('S3')" class="py-2 px-1 text-xs font-bold rounded-lg bg-slate-800 hover:bg-blue-600 text-white border border-slate-700 transition text-center">S3</button>
+        <button onclick="simulateScanSeat('S4')" class="py-2 px-1 text-xs font-bold rounded-lg bg-slate-800 hover:bg-blue-600 text-white border border-slate-700 transition text-center">S4</button>
+        <button onclick="simulateScanSeat('S5')" class="py-2 px-1 text-xs font-bold rounded-lg bg-slate-800 hover:bg-blue-600 text-white border border-slate-700 transition text-center">S5</button>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/js/scan.js"></script>
+</body>
+</html>

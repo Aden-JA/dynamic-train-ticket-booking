@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seat QR Codes & Printable Passes - Dynamic Train Booking</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Client-side QRCode library CDN with backend API fallback -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 20px !important;
+      }
+      .ticket-pass {
+        border: 2px solid #000 !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+      }
+      .ticket-pass * {
+        color: #000 !important;
+      }
+      .ticket-header {
+        background: #e2e8f0 !important;
+        border-bottom: 2px solid #000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+  <!-- Top Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center space-x-3">
+        <a href="/" class="bg-blue-600 p-2.5 rounded-xl shadow-lg shadow-blue-500/20 hover:bg-blue-500 transition">
+          <i data-lucide="arrow-left" class="w-6 h-6 text-white"></i>
+        </a>
+        <div>
+          <h1 class="font-bold text-lg text-white">Train Seat QR Codes & Boarding Passes</h1>
+          <p class="text-xs text-slate-400">Scan with your phone camera or print for physical demonstration</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <button onclick="window.print()" class="flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg shadow-emerald-600/20">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Print All 5 Seat Passes</span>
+        </button>
+
+        <a href="/" class="flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Back to Dashboard</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Mobile Network URL Configuration Card -->
+    <div class="glass-panel p-5 bg-slate-900/90 border-l-4 border-l-blue-500 no-print space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="wifi" class="w-5 h-5 text-blue-400"></i>
+            <span>Phone Camera Scanner Configuration (Local Wi-Fi Network)</span>
+          </h2>
+          <p class="text-xs text-slate-300 mt-1">
+            To scan these QR codes using your real smartphone, your phone and computer should be on the same Wi-Fi.
+            The QR codes are pointing to the IP address below:
+          </p>
+        </div>
+
+        <div id="ipSuggestions" class="flex flex-wrap items-center gap-1.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-2">
+        <label class="text-xs font-semibold text-slate-400 shrink-0">QR Target Base URL:</label>
+        <input 
+          type="text" 
+          id="baseUrlInput" 
+          class="flex-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm font-mono text-emerald-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" 
+          placeholder="http://10.209.161.209:3000"
+          oninput="handleBaseUrlChange(this.value)"
+        >
+        <button onclick="refreshQrCodes()" class="btn-primary text-xs py-2 px-4 whitespace-nowrap">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Regenerate QRs</span>
+        </button>
+      </div>
+
+      <div class="text-[11px] text-slate-400 flex items-center gap-1.5">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span>Scan QR with your phone's default camera app or Google Lens. It opens the mobile 4-digit PIN verification page directly!</span>
+      </div>
+    </div>
+
+    <!-- 5 Distinct QR Code Cards -->
+    <div>
+      <div class="flex justify-between items-center mb-4 no-print">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="ticket" class="w-5 h-5 text-indigo-400"></i>
+          <span>5 Passenger Seat Tickets with Dynamic Verification QRs (S1 to S5)</span>
+        </h2>
+        <span class="text-xs text-slate-400">Ready to test or print</span>
+      </div>
+
+      <div id="qrCardsGrid" class="print-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/js/qrs.js"></script>
+</body>
+</html>

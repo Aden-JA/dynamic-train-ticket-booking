@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Seat Verification - Indian Railways 2FA</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* Custom PIN Input Styling */
+    .pin-input {
+      letter-spacing: 0.6em;
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      font-family: monospace;
+    }
+    @keyframes checkmark {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-success {
+      animation: checkmark 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between p-4">
+
+  <!-- Mobile Container -->
+  <div class="w-full max-w-md mx-auto my-auto py-4">
+
+    <!-- Brand Header -->
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-700 to-indigo-500 shadow-xl shadow-blue-500/25 mb-3">
+        <i data-lucide="train" class="w-7 h-7 text-white"></i>
+      </div>
+      <h1 class="text-xl font-bold text-white tracking-tight">Train Seat 2FA Verification</h1>
+      <p class="text-xs text-slate-400 mt-1">#12607 • Lalbagh Express (Chennai MAS ➔ Bengaluru SBC)</p>
+    </div>
+
+    <!-- Seat Status & Verification Card -->
+    <div class="glass-panel p-6 bg-slate-900/90 shadow-2xl relative overflow-hidden">
+
+      <!-- Dynamic Loading Placeholder -->
+      <div id="loadingView" class="py-12 text-center space-y-3">
+        <i data-lucide="loader-2" class="w-8 h-8 text-blue-400 animate-spin mx-auto"></i>
+        <p class="text-xs text-slate-400">Loading seat credentials...</p>
+      </div>
+
+      <!-- Main Verification Form View -->
+      <div id="formView" class="hidden space-y-5">
+        
+        <!-- Seat Badge Banner -->
+        <div class="bg-slate-950/80 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">ALLOCATED SEAT</span>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <span id="seatIdDisplay" class="text-3xl font-black text-white">S1</span>
+              <span id="seatTypeDisplay" class="text-xs text-slate-400 font-medium">Coach B1 • Window</span>
+            </div>
+          </div>
+          <div id="seatStatusPill">
+            <span class="badge-booked px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1">
+              🟡 Pending Verification
+            </span>
+          </div>
+        </div>
+
+        <!-- Passenger Welcome -->
+        <div class="text-xs text-slate-300 bg-blue-950/40 p-3 rounded-lg border border-blue-900/50 flex items-center gap-2">
+          <i data-lucide="user-check" class="w-4 h-4 text-blue-400 shrink-0"></i>
+          <div>
+            <span>Ticket Holder: </span>
+            <strong id="passengerNameDisplay" class="text-white">Rajesh Kumar</strong>
+          </div>
+        </div>
+
+        <!-- 20-Second Decision Warning Card (Visible when seat is in Warning state) -->
+        <div id="warningDecisionView" class="hidden p-4 rounded-xl bg-amber-950/80 border-2 border-amber-500/90 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-400">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-amber-300">Missed QR Scan Warning!</h3>
+                <p class="text-[11px] text-amber-200/80">Train departed without QR verification</p>
+              </div>
+            </div>
+            <!-- Live 20-Second Countdown Badge -->
+            <div class="px-2.5 py-1 rounded-lg bg-amber-500/30 border border-amber-400 text-amber-200 font-mono font-black text-sm flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="timer" class="w-4 h-4 text-amber-400 animate-spin"></i>
+              <span id="warningSeconds">20s</span>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-200 leading-relaxed">
+            You did not scan the seat QR at <strong id="warningStationName" class="text-white">Chennai Central</strong>. Will you take this seat from the next stop (<strong id="warningNextStationName" class="text-amber-300">Arakkonam Jn</strong>)?
+          </p>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button 
+              type="button" 
+              onclick="submitDecision('next_station')" 
+              class="py-2.5 px-3 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition"
+            >
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              <span>Yes, Board Next Stop</span>
+            </button>
+            <button 
+              type="button" 
+              onclick="submitDecision('cancel')" 
+              class="py-2.5 px-3 rounded-lg bg-slate-800 hover:bg-rose-900/60 hover:border-rose-700 text-rose-300 border border-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition"
+            >
+              <i data-lucide="x-circle" class="w-4 h-4"></i>
+              <span>No, Release Seat</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1-Station Break Held Banner (Visible when seat is Held) -->
+        <div id="heldBanner" class="hidden p-3.5 rounded-xl bg-blue-950/70 border border-blue-500/70 space-y-1 text-xs">
+          <div class="flex items-center gap-2 text-blue-300 font-bold">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-blue-400"></i>
+            <span>1-Station Break Confirmed!</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            Seat is reserved for you until <strong id="heldStationName" class="text-white">Next Station</strong>. Enter your 4-digit PIN below when boarding!
+          </p>
+        </div>
+
+        <!-- Verification Prompt -->
+        <div class="text-center space-y-1">
+          <h2 class="text-sm font-bold text-white">Enter 4-Digit Ticket PIN</h2>
+          <p class="text-xs text-slate-400">
+            Please enter the 4-digit PIN printed on your physical or digital Ticket Pass to verify your presence and claim <strong id="promptSeatId" class="text-blue-400">Seat S1</strong>.
+          </p>
+        </div>
+
+        <!-- PIN Input Form -->
+        <form id="verifyForm" onsubmit="submitPin(event)" class="space-y-4">
+          <div class="space-y-1.5">
+            <div class="relative">
+              <input 
+                type="text" 
+                id="pinInput" 
+                inputmode="numeric" 
+                pattern="[0-9]*" 
+                maxlength="4" 
+                autocomplete="one-time-code"
+                placeholder="••••" 
+                class="pin-input w-full bg-slate-950 border-2 border-slate-700 focus:border-blue-500 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition shadow-inner"
+                required
+                autofocus
+              >
+            </div>
+            
+            <!-- Quick Helper Note for Testing Demo -->
+            <div class="flex justify-between items-center text-[11px] text-slate-400 px-1">
+              <span>Demo PIN on Ticket:</span>
+              <span id="hintPin" class="font-mono font-bold text-amber-400 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-800/60"></span>
+            </div>
+          </div>
+
+          <!-- Error Alert Banner (Hidden by default) -->
+          <div id="errorAlert" class="hidden p-3 rounded-lg bg-rose-950/80 border border-rose-800 text-rose-200 text-xs flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+            <span id="errorMessage">Invalid PIN. Please try again.</span>
+          </div>
+
+          <!-- Submit Button -->
+          <button 
+            type="submit" 
+            id="btnSubmit" 
+            class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2"
+          >
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Verify & Claim Seat</span>
+          </button>
+        </form>
+
+      </div>
+
+      <!-- SUCCESS SCREEN -->
+      <div id="successView" class="hidden py-8 text-center space-y-4">
+        <div class="w-20 h-20 bg-emerald-500/20 border-2 border-emerald-500 rounded-full flex items-center justify-center mx-auto animate-success shadow-lg shadow-emerald-500/30">
+          <i data-lucide="check" class="w-10 h-10 text-emerald-400 stroke-[3]"></i>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/60 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+            <span>2-Factor Presence Confirmed</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-emerald-400 tracking-wide uppercase">SEAT TAKEN SUCCESSFULLY</h2>
+          <p class="text-xs text-slate-300 font-medium">
+            Your seat has been securely claimed and validated in the train database!
+          </p>
+        </div>
+
+        <div class="bg-slate-950/90 p-4 rounded-xl border border-slate-800 text-left space-y-2 text-xs">
+          <div class="flex justify-between pb-2 border-b border-slate-800">
+            <span class="text-slate-400">Seat Number:</span>
+            <span id="confirmedSeatDisplay" class="font-bold text-white text-sm">S1 (Coach B1)</span>
+          </div>
+          <div class="flex justify-between pb-2 border-b border-slate-800">
+            <span class="text-slate-400">Passenger:</span>
+            <span id="confirmedPassengerDisplay" class="font-bold text-white">Rajesh Kumar</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Verified Timestamp:</span>
+            <span id="confirmedTimeDisplay" class="font-mono text-emerald-400 font-semibold">Just now</span>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Welcome aboard! Your presence has been permanently confirmed on the train server. You may comfortably occupy your seat.
+        </p>
+
+        <a href="/" class="block w-full py-2.5 px-4 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+          View Train Admin Dashboard
+        </a>
+      </div>
+
+      <!-- ALREADY CONFIRMED SCREEN -->
+      <div id="alreadyConfirmedView" class="hidden py-8 text-center space-y-4">
+        <div class="w-16 h-16 bg-blue-500/20 border border-blue-500 rounded-full flex items-center justify-center mx-auto text-blue-400">
+          <i data-lucide="shield-check" class="w-8 h-8"></i>
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-xl font-bold text-white">Seat Already Confirmed</h2>
+          <p id="alreadyConfirmedMsg" class="text-xs text-slate-300 max-w-xs mx-auto">
+            This seat has already been verified and claimed.
+          </p>
+        </div>
+        <a href="/" class="inline-block py-2 px-4 rounded-lg bg-slate-800 text-xs font-semibold text-slate-300">
+          Return to Train Lobby
+        </a>
+      </div>
+
+      <!-- VACANT / MISSED TRAIN SCREEN -->
+      <div id="vacantView" class="hidden py-8 text-center space-y-4">
+        <div class="w-16 h-16 bg-rose-500/20 border border-rose-500 rounded-full flex items-center justify-center mx-auto text-rose-400">
+          <i data-lucide="alert-octagon" class="w-8 h-8"></i>
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-xl font-bold text-rose-400">Seat Marked Vacant</h2>
+          <p class="text-xs text-slate-300 max-w-xs mx-auto">
+            The train has departed Chennai Central. Since this seat was not verified prior to departure, it has automatically been made available for waitlisted passengers at the next station.
+          </p>
+        </div>
+        <a href="/" class="inline-block py-2 px-4 rounded-lg bg-slate-800 text-xs font-semibold text-slate-300">
+          Return to Train Lobby
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Security & Indian Railways Footer Note -->
+    <div class="text-center mt-6 text-[11px] text-slate-500 space-y-1">
+      <p>Secure Train Boarding Verification Protocol • IRCTC Demo</p>
+      <p>© 2026 Dynamic Train Ticket Management System</p>
+    </div>
+
+  </div>
+
+  <script src="/js/audio.js"></script>
+  <script src="/js/verify.js"></script>
+</body>
+</html>
