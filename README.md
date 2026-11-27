@@ -12,7 +12,19 @@ An autonomous, full-stack, real-time railway seat management platform. Built to 
 
 ---
 
-## 📸 System Previews
+## 📸 Output Screenshots & System Previews
+
+| Screenshot 1 | Screenshot 2 |
+| :---: | :---: |
+| ![Preview 1](output%20screenshots/1.png) | ![Preview 2](output%20screenshots/2.png) |
+
+| Screenshot 3 | Screenshot 4 |
+| :---: | :---: |
+| ![Preview 3](output%20screenshots/3.png) | ![Preview 4](output%20screenshots/4.png) |
+
+| Screenshot 5 | Screenshot 6 |
+| :---: | :---: |
+| ![Preview 5](output%20screenshots/5.png) | ![Preview 6](output%20screenshots/6.png) |
 
 | Interface | Description | Live URL |
 | :--- | :--- | :--- |
