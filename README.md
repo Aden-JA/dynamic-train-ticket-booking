@@ -208,8 +208,3 @@ To connect physical berth indicator LEDs to the backend server:
 *(See [`arduino/esp32_train_seat_controller.ino`](arduino/esp32_train_seat_controller.ino) for complete C++ source code).*
 
 ---
-
-## 📄 License
-This project is licensed under the **MIT License** — feel free to use, modify, and distribute for academic and engineering projects.
-
-**Author:** [Aden-JA](https://github.com/Aden-JA)
