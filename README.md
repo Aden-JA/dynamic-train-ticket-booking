@@ -1,12 +1,7 @@
 # 🚆 Dynamic Train Ticket Booking System with 2-Factor Seat Verification
 ### Real-Time Seat Occupancy Detection, 20-Second Decision Grace Period, & Dynamic Waitlist Re-Allocation
 
-[![Node.js](https://img.shields.io/badge/Node.js-v20.18-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Express.js](https://img.shields.io/badge/Express.js-5.3.0-000000?logo=express&logoColor=white)](https://expressjs.com/)
-[![WebSockets](https://img.shields.io/badge/WebSocket-Real--Time-010101?logo=socket.io&logoColor=white)](https://github.com/websockets/ws)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![IoT Ready](https://img.shields.io/badge/IoT-ESP32%20%2F%20Arduino-FF6F00?logo=arduino&logoColor=white)](arduino/)
+
 
 An autonomous, full-stack, real-time railway seat management platform. Built to solve the **"Ghost Berth"** problem where passengers who miss train departures leave seats empty for entire journeys while waitlisted commuters at intermediate stations remain stranded.
 
@@ -132,7 +127,6 @@ stateDiagram-v2
 
 4. **Access the application:**
    - **Localhost:** [http://localhost:3000](http://localhost:3000)
-   - **Mobile Hotspot:** Open the URL printed in the console (e.g. `http://10.90.225.209:3000`)
 
 ---
 
