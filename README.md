@@ -106,24 +106,6 @@ stateDiagram-v2
 - A modern web browser (Chrome, Edge, Safari, Firefox)
 - (Optional) Mobile phone connected to the same Wi-Fi / Hotspot for real camera scanning
 
-### Installation & Launch
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Aden-JA/dynamic-train-ticket-booking.git
-   cd dynamic-train-ticket-booking
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Start the server:**
-   ```bash
-   npm start
-   ```
-   *(Or double-click `start-server.bat` on Windows)*
 
 4. **Access the application:**
    - **Localhost:** [http://localhost:3000](http://localhost:3000)
